@@ -24,6 +24,8 @@ struct SymStats {
     uint64_t msgs = 0, adds = 0, execs = 0, exec_shares = 0;
     uint64_t crossed_rth = 0, crossed_other = 0;
     uint64_t max_levels = 0;
+    uint64_t crossed_rth_halted = 0;  // RTH crossed updates while state != 'T'
+    char state = 'T';                 // last TradingAction state (H/P/Q/T)
 };
 
 struct Checker : itch::HandlerBase {
@@ -34,7 +36,7 @@ struct Checker : itch::HandlerBase {
     Timestamp last_ts = 0;
     uint64_t ts_backwards = 0;
     size_t peak_live = 0;
-    uint64_t crossed_rth = 0, crossed_other = 0;
+    uint64_t crossed_rth = 0, crossed_other = 0, crossed_rth_halted = 0;
 
     SymStats& s(BookId id) {
         if (id >= sym.size()) sym.resize(size_t(id) + 1);
@@ -52,7 +54,10 @@ struct Checker : itch::HandlerBase {
         const OrderBook* b = books.book(id);
         if (!b) return;
         if (b->crossed()) {
-            if (rth) { ++st.crossed_rth; ++crossed_rth; }
+            if (rth) {
+                ++st.crossed_rth; ++crossed_rth;
+                if (st.state != 'T') { ++st.crossed_rth_halted; ++crossed_rth_halted; }
+            }
             else { ++st.crossed_other; ++crossed_other; }
         }
         const uint64_t lv = b->level_count(Side::Buy) + b->level_count(Side::Sell);
@@ -109,7 +114,10 @@ struct Checker : itch::HandlerBase {
     void on_trade(const itch::Trade& m) { stamp(m); }
     void on_cross_trade(const itch::CrossTrade& m) { stamp(m); }
     void on_broken_trade(const itch::BrokenTrade& m) { stamp(m); }
-    void on_trading_action(const itch::TradingAction& m) { stamp(m); }
+    void on_trading_action(const itch::TradingAction& m) {
+        stamp(m);
+        s(m.locate()).state = m.trading_state();
+    }
     void on_other(const itch::Header& m) { stamp(m); }
 };
 
@@ -145,8 +153,10 @@ int main(int argc, char** argv) try {
     std::printf("integrity     missing_ref=%llu duplicate_ref=%llu overfill=%llu ts_backwards=%llu\n",
                 static_cast<unsigned long long>(bs.missing_ref), static_cast<unsigned long long>(bs.duplicate_ref),
                 static_cast<unsigned long long>(bs.overfill), static_cast<unsigned long long>(c.ts_backwards));
-    std::printf("crossed       regular_hours=%llu outside=%llu (book updates that left a crossed book)\n",
-                static_cast<unsigned long long>(c.crossed_rth), static_cast<unsigned long long>(c.crossed_other));
+    std::printf("crossed       regular_hours=%llu (of which halted/paused/quoting=%llu) outside=%llu\n"
+                "              (book updates that left a crossed book)\n",
+                static_cast<unsigned long long>(c.crossed_rth), static_cast<unsigned long long>(c.crossed_rth_halted),
+                static_cast<unsigned long long>(c.crossed_other));
     std::printf("orders        live_at_end=%zu peak_live=%zu\n", c.books.live_orders(), c.peak_live);
 
     std::vector<BookId> ids;
@@ -156,16 +166,17 @@ int main(int argc, char** argv) try {
     std::sort(ids.begin(), ids.end(), [&](BookId x, BookId y) {
         return c.sym[x].msgs != c.sym[y].msgs ? c.sym[x].msgs > c.sym[y].msgs : x < y;
     });
-    std::printf("%-8s %12s %10s %10s %14s %8s %10s %10s\n", "symbol", "book msgs", "adds", "execs", "exec shares",
-                "levels", "x-rth", "x-other");
+    std::printf("%-8s %12s %10s %10s %14s %8s %8s %8s %8s\n", "symbol", "book msgs", "adds", "execs", "exec shares",
+                "levels", "x-rth", "x-halt", "x-other");
     for (size_t i = 0; i < std::min(top, ids.size()); ++i) {
         const SymStats& st = c.sym[ids[i]];
         const OrderBook* b = c.books.book(ids[i]);
-        std::printf("%-8.*s %12llu %10llu %10llu %14llu %8llu %10llu %10llu\n",
+        std::printf("%-8.*s %12llu %10llu %10llu %14llu %8llu %8llu %8llu %8llu\n",
                     b ? int(b->symbol().size()) : 1, b ? b->symbol().data() : "?",
                     static_cast<unsigned long long>(st.msgs), static_cast<unsigned long long>(st.adds),
                     static_cast<unsigned long long>(st.execs), static_cast<unsigned long long>(st.exec_shares),
                     static_cast<unsigned long long>(st.max_levels), static_cast<unsigned long long>(st.crossed_rth),
+                    static_cast<unsigned long long>(st.crossed_rth_halted),
                     static_cast<unsigned long long>(st.crossed_other));
     }
     return 0;
