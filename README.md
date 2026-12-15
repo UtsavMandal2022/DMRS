@@ -1,6 +1,6 @@
 # tickreplay
 
-[![ci](https://github.com/UtsavMandal2022/Deterministic-Market-Replay-Simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/UtsavMandal2022/Deterministic-Market-Replay-Simulator/actions/workflows/ci.yml)
+[![ci](https://github.com/UtsavMandal2022/DMRS/actions/workflows/ci.yml/badge.svg)](https://github.com/UtsavMandal2022/DMRS/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A deterministic market replay simulator in C++20. It replays NASDAQ TotalView-ITCH 5.0
