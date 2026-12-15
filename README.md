@@ -3,7 +3,7 @@
 [![ci](https://github.com/UtsavMandal2022/DMRS/actions/workflows/ci.yml/badge.svg)](https://github.com/UtsavMandal2022/DMRS/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A deterministic market replay simulator in C++20. It replays NASDAQ TotalView-ITCH 5.0
+A deterministic market replay simulator(DMRS) in C++20. It replays NASDAQ TotalView-ITCH 5.0
 message by message, rebuilds the full-depth (L3, order-by-order) book for every
 symbol, lets a strategy place simulated orders against that book through a C++ or
 Python API, and models fills with an explicit queue-position and latency model.
