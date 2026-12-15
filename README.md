@@ -253,9 +253,10 @@ A backtest is only as good as its known errors. These are the ones I know about:
    so that the effect is visible. The size of the naive-vs-queue gap is a
    property of that generator. The *direction* is the robust result, and it
    held in every regime of the calibration sweep.
-9. **Cross-platform determinism** is designed for and checked in CI, but the
-   golden file was produced on macOS arm64. If a Linux job disagrees, that is a
-   real bug to find, not a tolerance to widen.
+9. **Determinism is checked on three toolchains, not proven in general.** The
+   golden file was produced on macOS arm64 (Apple clang) and CI reproduces it
+   bit for bit on Ubuntu x86-64 with GCC and with clang. Other compilers, or
+   flags that allow FP contraction, could still diverge in the model path.
 10. **Benchmarks are cache-friendly.** See the latency caveats above: 8 symbols
     is not 8,000.
 
