@@ -39,7 +39,7 @@ add_library(tr_core
   src/generator.cpp)
 target_include_directories(tr_core PUBLIC include)
 
-foreach(app gen replay bench features)
+foreach(app gen replay bench features check)
   add_executable(tr_${app} apps/${app}.cpp)
   target_link_libraries(tr_${app} PRIVATE tr_core)
 endforeach()

@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--latencies", default="1,20,100,500")
     ap.add_argument("--out")
     ap.add_argument("--json-out")
+    ap.add_argument("--extra", default="", help="extra tr_replay flags, e.g. '--rth'")
     a = ap.parse_args()
 
     header = ("| configuration | fills | shares | maker % | markout 1ms (c/sh) | markout 1s (c/sh) "
@@ -44,11 +45,11 @@ def main():
     lines, raw = [header], []
     for lat in [int(x) for x in a.latencies.split(",")]:
         for fill, name in (("naive", "naive"), ("queue", "queue-aware")):
-            r = run(a.bin, a.file, a.symbols, fill, lat)
+            r = run(a.bin, a.file, a.symbols, fill, lat, extra=a.extra.split())
             raw.append({"fill": fill, "latency_us": lat, "signal": False, **r})
             lines.append(row(f"{name}, {lat} us", r))
         if a.model:
-            r = run(a.bin, a.file, a.symbols, "queue", lat, a.model, a.threshold)
+            r = run(a.bin, a.file, a.symbols, "queue", lat, a.model, a.threshold, extra=a.extra.split())
             raw.append({"fill": "queue", "latency_us": lat, "signal": True, **r})
             lines.append(row(f"queue-aware + model, {lat} us", r))
     text = "\n".join(lines)

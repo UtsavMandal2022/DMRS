@@ -21,6 +21,10 @@ struct MarketMakerParams {
     int64_t max_position = 1000;
     bool use_signal = false;
     float signal_threshold = 0.25f;  // cents of predicted mid move
+    // Quote only while trade_start_ns <= now < trade_end_ns (ITCH time, ns
+    // since midnight). Outside the window working quotes are cancelled.
+    Timestamp trade_start_ns = 0;
+    Timestamp trade_end_ns = ~Timestamp(0);
 };
 
 class MarketMaker : public Strategy {
@@ -34,8 +38,9 @@ public:
         const int64_t pos = ctx.position(b);
         const float sig = ctx.signal(b);
         const bool sig_ok = p_.use_signal && !std::isnan(sig);
-        bool want_bid = pos + int64_t(p_.quote_qty) <= p_.max_position;
-        bool want_ask = pos - int64_t(p_.quote_qty) >= -p_.max_position;
+        const bool in_window = ctx.now() >= p_.trade_start_ns && ctx.now() < p_.trade_end_ns;
+        bool want_bid = in_window && pos + int64_t(p_.quote_qty) <= p_.max_position;
+        bool want_ask = in_window && pos - int64_t(p_.quote_qty) >= -p_.max_position;
         if (sig_ok && sig < -p_.signal_threshold) want_bid = false;  // price expected to fall
         if (sig_ok && sig > p_.signal_threshold) want_ask = false;   // price expected to rise
         manage(ctx, b, state_[b].bid, Side::Buy, want_bid, book->best_bid());

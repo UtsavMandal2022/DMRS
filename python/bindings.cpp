@@ -151,7 +151,9 @@ PYBIND11_MODULE(tickreplay, m) {
         .def_readwrite("quote_qty", &MarketMakerParams::quote_qty)
         .def_readwrite("max_position", &MarketMakerParams::max_position)
         .def_readwrite("use_signal", &MarketMakerParams::use_signal)
-        .def_readwrite("signal_threshold", &MarketMakerParams::signal_threshold);
+        .def_readwrite("signal_threshold", &MarketMakerParams::signal_threshold)
+        .def_readwrite("trade_start_ns", &MarketMakerParams::trade_start_ns)
+        .def_readwrite("trade_end_ns", &MarketMakerParams::trade_end_ns);
     py::class_<MarketMaker, Strategy>(m, "MarketMaker")
         .def(py::init<MarketMakerParams>(), py::arg("params") = MarketMakerParams{});
 

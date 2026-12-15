@@ -37,7 +37,8 @@ int main(int argc, char** argv) try {
         std::fprintf(stderr,
                      "usage: tr_replay --file F --symbols A,B [--fill naive|queue] [--latency-us N]\n"
                      "       [--ack-latency-us N] [--jitter-us N] [--qty N] [--max-pos N] [--model PATH]\n"
-                     "       [--use-signal] [--threshold X] [--seed N] [--log OUT] [--json] [--hidden-fills]\n");
+                     "       [--use-signal] [--threshold X] [--seed N] [--log OUT] [--json] [--hidden-fills]\n"
+                     "       [--rth] [--all-books] [--end-min M]\n");
         return 2;
     }
     SimConfig cfg;
@@ -50,12 +51,20 @@ int main(int argc, char** argv) try {
     cfg.model_path = a.str("model");
     cfg.hidden_trades_fill = a.has("hidden-fills");
     cfg.build_all_books = a.has("all-books");
+    // --rth: quote 09:30-15:55, stop the replay (and mark positions) at 16:00.
+    constexpr Timestamp kMin = 60'000'000'000ull;
+    const bool rth = a.has("rth");
+    cfg.end_time_ns = rth ? 16 * 60 * kMin : Timestamp(a.num("end-min", 0)) * kMin;
 
     MarketMakerParams mp;
     mp.quote_qty = Qty(a.num("qty", 100));
     mp.max_position = int64_t(a.num("max-pos", 1000));
     mp.use_signal = a.has("use-signal");
     mp.signal_threshold = float(a.num("threshold", mp.signal_threshold));
+    if (rth) {
+        mp.trade_start_ns = (9 * 60 + 30) * kMin;
+        mp.trade_end_ns = (15 * 60 + 55) * kMin;
+    }
     MarketMaker mm(mp);
 
     Simulator sim(cfg, &mm);
