@@ -1,0 +1,5 @@
+th=0.05 total pnl    $12210.87
+th=0.1 total pnl    $12819.14
+th=0.2 total pnl    $6039.51
+th=0.3 total pnl    $1650.39
+th=0.5 total pnl    $-2404.04

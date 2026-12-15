@@ -1,0 +1,7 @@
+build*/
+.venv/
+__pycache__/
+data/*.itch
+data/*.csv
+data/*NASDAQ_ITCH50*
+*.log
