@@ -5,3 +5,4 @@ data/*.itch
 data/*.csv
 data/*NASDAQ_ITCH50*
 *.log
+data/logs/

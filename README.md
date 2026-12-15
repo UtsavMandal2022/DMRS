@@ -73,6 +73,11 @@ Options: `-DTR_PYTHON=OFF` skips the bindings; `-DTR_SANITIZE=ON` builds with AS
     --model models/mid.gbdt --use-signal --threshold 0.1
 
 ./build/tr_bench --file data/synth.itch --symbols SYNA      # throughput + latency tables
+
+# real day: validate every book, then trade 09:30-15:55 with the real-data model
+./build/tr_check  --file data/07302019.NASDAQ_ITCH50 --top 25
+./build/tr_replay --file data/07302019.NASDAQ_ITCH50 --symbols AAPL,MSFT --rth \
+    --fill queue --latency-us 20 --model models/mid_real.gbdt --use-signal --threshold 0.25
 ```
 
 ### Python strategies
@@ -103,37 +108,50 @@ produces the same log hash as the C++ `tr.MarketMaker` (checked in
 
 ### Real NASDAQ data
 
-`tools/download_itch.sh 01302019` fetches a NASDAQ sample day from
-emi.nasdaq.com into `data/` (several GB uncompressed). The parser and book handle
-the full message set. Every result below is from **synthetic** data; I have not
-yet run the published numbers on a real day.
+`tools/download_itch.sh 07302019` fetches a NASDAQ sample day from
+emi.nasdaq.com into `data/` (8–13 GB uncompressed per day). `tr_check` replays a
+day through every book and reports integrity counters. The results below use three
+real days, each with a fixed role:
+
+| day | role | messages | missing refs | duplicate refs | overfills | live orders at end |
+|---|---|---:|---:|---:|---:|---:|
+| 2019-01-30 | train the model | 368.4M | 0 | 0 | 0 | 0 |
+| 2019-03-27 | choose the signal threshold | 422.3M | 0 | 0 | 0 | 0 |
+| 2019-07-30 | benchmark and fidelity test | 282.2M | 0 | 0 | 0 | 0 |
+
+Every message type parses (no unknown types, no bad lengths). Every order the
+feed references exists, no execution exceeds an order's size, and every book is
+empty at the end of the day. Some books do cross during regular hours (707 updates
+on 2019-07-30), but 688 of those happen while the stock is halted, paused or
+in a quoting period, when the exchange does not match. The other 19 are in one
+illiquid name. Full reports: [`results/check_*.txt`](results/).
 
 ## Results
 
-All numbers: Apple M4 Pro, single core, Apple clang 21, Release build, synthetic data.
+Apple M4 Pro, single core, Apple clang 21, Release build.
 
-### Throughput (20M messages, 8 symbols, best of 5)
+### Throughput on a real day (2019-07-30, 282M messages, 8,850 books)
 
-| stage | M msgs/s | ns/msg |
-|---|---:|---:|
-| parse + decode | 166.1 | 6.0 |
-| parse + full-depth book, all symbols | 26.8 | 37.3 |
-| full simulator: all books + market maker on 1 symbol + GBDT on every update | 11.9 | 84.3 |
+| stage | M msgs/s | ns/msg | full day |
+|---|---:|---:|---:|
+| parse + decode | 130.9 | 7.6 | 2.2 s |
+| parse + full-depth book, all symbols | 12.7 | 78.7 | 22 s |
+| full simulator: all books + market maker on AAPL + GBDT on every AAPL update | 9.0 | 111.1 | 31 s |
 
-At these rates a full NASDAQ day (~400M messages) would take roughly 15 s to
-book and 35 s to simulate, but see the caveats below.
+Best of 2 runs, file already in the page cache. Peak live orders on that day: 1.96M.
+Raw output: [`results/bench_m4pro_real.md`](results/bench_m4pro_real.md).
 
-### Per-component latency (ns)
+### Per-component latency on the real day (ns)
 
 | component | mean | p50 | p99 | p99.9 |
 |---|---:|---:|---:|---:|
-| parse + decode, single message | 11.2 | 0 | 42 | 42 |
-| parse + decode, 64-message window | 5.9 | 5.9 | 7.8 | 12.4 |
-| book update, single message | 80.5 | 42 | 184 | 250 |
-| book update, 64-message window | 37.8 | 37.8 | 46.9 | 117.5 |
-| feature extraction, single | 17.3 | 0 | 42 | 42 |
-| GBDT (100 trees, depth 4), single eval | 203 | 208 | 250 | 333 |
-| GBDT, 64-eval window | 184.5 | 181 | 231 | 298 |
+| parse + decode, single message | 12.1 | 0 | 42 | 208 |
+| parse + decode, 64-message window | 5.7 | 5.9 | 7.8 | 20.2 |
+| book update, single message | 152.5 | 125 | 500 | 1,000 |
+| book update, 64-message window | 82.9 | 76.5 | 179 | 700 |
+| feature extraction, single | 27.7 | 41 | 209 | 334 |
+| GBDT (100 trees, depth 4), single eval | 204 | 208 | 250 | 2,333 |
+| GBDT, 64-eval window | 180.8 | 179 | 225 | 338 |
 
 How to read this:
 
@@ -145,22 +163,84 @@ How to read this:
   operations, at the cost of smoothing the tail.
 * Each single-message measurement includes an `isb` serialization, which costs
   more than a parse. That is why single rows have higher means than window rows.
-* The synthetic file has 8 symbols, so the whole book fits in L1/L2. A real day
-  has ~8,000 symbols and millions of live orders, so book updates will see cache
-  misses these numbers do not include.
+* Book updates are about 2× slower than on the 8-symbol synthetic file
+  (37.8 ns per update in a window there). The difference is cache misses: with 8,850
+  books and up to 2M live orders, the order map and price levels no longer fit
+  in cache. The synthetic numbers are kept below as a best case.
 * The GBDT speedup came from evaluating 16 trees at once with a branch-free
   traversal. Leaves loop to themselves, so every tree in a group takes the
   group's max depth with no branch per tree. It went from ~400 ns to ~185 ns.
   Sums are accumulated in tree order, so the output is bit-identical to the
-  plain recursive walk (tested).
+  plain recursive walk (tested). The p99.9 of single evals (2.3 µs) is
+  interrupts and page faults landing inside a sample; the window row is the
+  steady-state cost.
 
-### Fidelity study: the profit disappears
+### Fidelity study on real data
 
-The same passive market maker (join the touch with 100 shares on both sides, at
-most ±1,000 shares, re-quote when the touch moves) runs on the same 5M-message
-test file (seed 1, 4 symbols), under three fill models.
+The same passive market maker runs on 2019-07-30 under three fill models and four order
+latencies. It joins the touch with 100 shares on both sides, holds at most ±1,000
+shares, and re-quotes when the touch moves. It trades AAPL, MSFT, AMD, INTC, MU, FB, CSCO and PFE, from
+09:30 to 15:55. The model was trained on 2019-01-30 (out-of-sample R² 0.134 on the
+last 20% of that day, [`results/train_real.txt`](results/train_real.txt)). Its
+threshold (0.25¢) was the best net PnL on 2019-03-27
+([`results/threshold_validation_real.txt`](results/threshold_validation_real.txt)).
+The test day was not used for either.
 
 Net PnL by order latency:
+
+| configuration | 1 µs | 20 µs | 100 µs | 500 µs |
+|---|---:|---:|---:|---:|
+| naive (fill on touch) | −$7,664 | −$6,916 | −$5,180 | −$5,224 |
+| queue-aware | +$1,219 | +$596 | −$5,243 | −$7,940 |
+| queue-aware + GBDT signal | +$1,722 | +$1,947 | −$2,226 | −$6,181 |
+
+1 ms markout, cents per share (negative means the price moved against our fill):
+
+| configuration | 1 µs | 20 µs | 100 µs | 500 µs |
+|---|---:|---:|---:|---:|
+| naive | −0.066 | −0.063 | −0.078 | −0.098 |
+| queue-aware | −0.161 | −0.208 | −0.301 | −0.351 |
+| queue-aware + GBDT signal | −0.124 | −0.165 | −0.278 | −0.350 |
+
+Shares filled at 1 µs: naive 9.24M, queue-aware 3.16M, queue-aware + signal 2.01M.
+Full table: [`results/fidelity_real.md`](results/fidelity_real.md)
+(JSON with log hashes: [`results/fidelity_real.json`](results/fidelity_real.json)).
+Reproduce with `tools/fidelity.py --extra=--rth`.
+
+What it shows:
+
+* **The naive model gets volume, adverse selection and latency all wrong.**
+  It fills 2.9× the shares and reports a third of the adverse selection per share
+  (−0.066¢ against −0.161¢ at 1 ms). It fills on every touch, including the ones
+  where the price bounces and the real queue was never reached. Those are
+  the benign fills.
+* **Only the queue-aware model shows that latency matters.** Under the naive model, going
+  from 1 µs to 500 µs barely changes the markout and net PnL even improves.
+  Under queue-aware fills the markout more than doubles in size, and a small
+  profit at 1–20 µs becomes a loss of $5–8k at 100–500 µs. Arriving late means
+  arriving behind more of the queue, and getting filled only when the level is
+  swept. The naive model cannot represent that.
+* **The PnL sign is not the robust part.** On real data the naive model is the
+  one that *loses*. Rebates (0.2¢/share) cover its mild per-share adverse
+  selection, but not its ~0.24¢ 1-second markout over 9M shares. On synthetic data (below)
+  naive looked hugely profitable. What carries over is that the two
+  models disagree by thousands of dollars and by 2–4× on per-share selection.
+  A naive backtest is wrong by a large margin in either direction.
+* **The signal helps at every latency**, by $0.5–3k, mostly by skipping the
+  fills that would have been run over. One day and eight names is far too little
+  to call +$1.9k a real edge: the per-share markouts are the more stable
+  statistic.
+
+### Synthetic data (best case and controlled study)
+
+`build/tr_gen` makes a synthetic day with planted adverse selection. On it the
+benchmark fits in cache and the fidelity effect is large by construction.
+
+Throughput (20M messages, 8 symbols, best of 5): parse 166.1 M msgs/s, parse +
+book 26.8 M msgs/s (37.3 ns), full simulator 11.9 M msgs/s (84.3 ns).
+Raw output: [`results/bench_m4pro.md`](results/bench_m4pro.md).
+
+Fidelity on the 5M-message synthetic test file (seed 1, 4 symbols), net PnL:
 
 | configuration | 1 µs | 20 µs | 100 µs | 500 µs |
 |---|---:|---:|---:|---:|
@@ -168,37 +248,11 @@ Net PnL by order latency:
 | queue-aware | −$12,211 | −$13,596 | −$13,312 | −$13,456 |
 | queue-aware + GBDT signal | +$11,910 | +$9,445 | +$11,965 | +$11,024 |
 
-Detail at 1 µs:
-
-| configuration | shares | markout 1 ms (¢/sh) | markout 1 s (¢/sh) | gross PnL | rebates | net PnL |
-|---|---:|---:|---:|---:|---:|---:|
-| naive | 34.1M | +0.811 | +0.030 | $7,030 | $68,132 | $75,162 |
-| queue-aware | 13.0M | +0.636 | −0.295 | −$38,132 | $25,920 | −$12,211 |
-| queue-aware + model | 4.1M | +0.748 | +0.059 | $3,669 | $8,240 | $11,910 |
-
-Full table: [`results/fidelity.md`](results/fidelity.md). Reproduce with `tools/fidelity.py`.
-
-What it shows:
-
-* **Naive fills are free options.** Fill-on-touch gives the strategy 2.6× the
-  volume, almost all as maker, and 90% of its "profit" is rebates. It fills
-  every time the price touches, including the touches where the queue never
-  reaches you.
-* **Queue-aware fills are adversely selected.** Back of the queue, you fill
-  mostly when the level is swept, which is when an informed trader is moving
-  the price through you. The 1-second markout turns from +0.03¢ to −0.30¢ per
-  share. Rebates no longer cover that, and the strategy loses money.
-* **A signal brings some of it back.** Pulling the side the model predicts will
-  be run over cuts volume by two thirds and brings the markout back positive.
-  The threshold (0.1¢) was chosen on a separate validation file (seed 11,
-  [`results/threshold_validation.txt`](results/threshold_validation.txt)), not
-  on the test file. The model's out-of-sample R² is 0.079
-  ([`results/train.txt`](results/train.txt)).
-* **Latency barely matters here, and that is a weakness of the data.**
-  Synthetic order arrivals have no competition for queue position, so being
-  1 µs or 500 µs late changes little. On real data latency should matter
-  much more. The naive model even gets *more* profitable with latency. I have not
-  pinned down why; it is an artifact of fill-on-touch, not something to believe.
+Here naive fills are free options: 2.6× the volume, and 90% of the "profit" is
+rebates. Queue-aware fills turn the 1-second markout from +0.03¢ to −0.30¢ per
+share, and the strategy loses money. The synthetic generator has no competition
+for queue position, so latency barely matters there. That is the main thing
+the real day changes. Full table: [`results/fidelity.md`](results/fidelity.md).
 
 ## Determinism
 
@@ -235,8 +289,9 @@ A backtest is only as good as its known errors. These are the ones I know about:
 2. **Queue position is approximated.** We join at the back of the *visible*
    queue. Hidden and reserve size at our price is unknown, so the real queue
    ahead may be longer. A `U` replace is a remove plus an add with a new
-   sequence number, so the replaced order loses priority, as on NASDAQ. This is
-   tested on hand-written messages, not yet on a real day.
+   sequence number, so the replaced order loses priority, as on NASDAQ. The
+   book side is checked on real days (21–35M `U` messages a day, zero missing
+   refs), but our own queue position is only checked against hand-written cases.
 3. **Hidden executions are ignored by default.** `P` messages could mean the
    displayed queue was exhausted, but midpoint and pegged trades make them
    unreliable. Turning `hidden_trades_fill` on is a guess either way.
@@ -251,17 +306,19 @@ A backtest is only as good as its known errors. These are the ones I know about:
    tested. The candidate list per event is capped at 64 orders.
 7. **Fees are flat.** Real NASDAQ fees are tiered by monthly volume and differ
    by tape and order type.
-8. **The data is synthetic.** The generator was built to have adverse
-   selection, and its parameters (informed rate, noise, jump size) were chosen
-   so that the effect is visible. The size of the naive-vs-queue gap is a
-   property of that generator. The *direction* is the robust result, and it
-   held in every regime of the calibration sweep.
+8. **The real-data study is small.** One test day, eight liquid names, one
+   strategy. Net PnL of a few thousand dollars is within day-to-day noise. The
+   size of the naive-vs-queue gap in markouts and volume is the result. The
+   synthetic study is a controlled check with adverse selection built into the generator,
+   so its effect sizes are a property of that generator.
 9. **Determinism is checked on three toolchains, not proven in general.** The
    golden file was produced on macOS arm64 (Apple clang) and CI reproduces it
    bit for bit on Ubuntu x86-64 with GCC and with clang. Other compilers, or
    flags that allow FP contraction, could still diverge in the model path.
-10. **Benchmarks are cache-friendly.** See the latency caveats above: 8 symbols
-    is not 8,000.
+10. **Benchmarks run from the page cache.** The real-day numbers assume the
+    file is already in memory. The first pass over a fresh 8.7 GB mmap is
+    bound by page faults: `tr_check` (all books plus per-symbol stats) runs at
+    about 7.7M msgs/s on it.
 
 ## Layout
 

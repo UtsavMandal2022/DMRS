@@ -1,0 +1,410 @@
+[
+ {
+  "fill": "naive",
+  "latency_us": 1,
+  "signal": false,
+  "fill_model": "naive",
+  "order_latency_ns": 1000,
+  "messages": 278801009,
+  "orders": 269677,
+  "cancels": 222213,
+  "fills": 92395,
+  "pnl": -7663.5,
+  "log_hash": "07a825f956f4f3b1",
+  "book_digest": "323efd321a02e41c",
+  "volume": 9239500,
+  "maker_shares": 9237500,
+  "fees": -18469.0,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -6056.0,
+    "per_share_cents": -0.06554
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -14085.0,
+    "per_share_cents": -0.15244
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -21724.5,
+    "per_share_cents": -0.23513
+   }
+  ]
+ },
+ {
+  "fill": "queue",
+  "latency_us": 1,
+  "signal": false,
+  "fill_model": "queue",
+  "order_latency_ns": 1000,
+  "messages": 278801009,
+  "orders": 232427,
+  "cancels": 221721,
+  "fills": 44916,
+  "pnl": 1219.009,
+  "log_hash": "5f5e471ac675a580",
+  "book_digest": "323efd321a02e41c",
+  "volume": 3159482,
+  "maker_shares": 3159082,
+  "fees": -6316.964,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -5087.805,
+    "per_share_cents": -0.16103
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -7392.19,
+    "per_share_cents": -0.23397
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -8671.19,
+    "per_share_cents": -0.27445
+   }
+  ]
+ },
+ {
+  "fill": "queue",
+  "latency_us": 1,
+  "signal": true,
+  "fill_model": "queue",
+  "order_latency_ns": 1000,
+  "messages": 278801009,
+  "orders": 282996,
+  "cancels": 278289,
+  "fills": 26411,
+  "pnl": 1721.993,
+  "log_hash": "22e34e5f6bc6d6b9",
+  "book_digest": "323efd321a02e41c",
+  "volume": 2006824,
+  "maker_shares": 2006644,
+  "fees": -4012.748,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -2488.495,
+    "per_share_cents": -0.124
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -4321.51,
+    "per_share_cents": -0.21534
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -5363.875,
+    "per_share_cents": -0.26728
+   }
+  ]
+ },
+ {
+  "fill": "naive",
+  "latency_us": 20,
+  "signal": false,
+  "fill_model": "naive",
+  "order_latency_ns": 20000,
+  "messages": 278801009,
+  "orders": 256350,
+  "cancels": 214684,
+  "fills": 84142,
+  "pnl": -6915.6,
+  "log_hash": "31419342aaaa96e0",
+  "book_digest": "323efd321a02e41c",
+  "volume": 8414200,
+  "maker_shares": 8371100,
+  "fees": -16612.9,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -5281.5,
+    "per_share_cents": -0.06277
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -12738.5,
+    "per_share_cents": -0.15139
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -19241.0,
+    "per_share_cents": -0.22867
+   }
+  ]
+ },
+ {
+  "fill": "queue",
+  "latency_us": 20,
+  "signal": false,
+  "fill_model": "queue",
+  "order_latency_ns": 20000,
+  "messages": 278801009,
+  "orders": 217671,
+  "cancels": 209565,
+  "fills": 39444,
+  "pnl": 595.699,
+  "log_hash": "0088a129a0257765",
+  "book_digest": "323efd321a02e41c",
+  "volume": 2789692,
+  "maker_shares": 2777515,
+  "fees": -5518.499,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -5795.95,
+    "per_share_cents": -0.20776
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -7763.93,
+    "per_share_cents": -0.27831
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -8881.275,
+    "per_share_cents": -0.31836
+   }
+  ]
+ },
+ {
+  "fill": "queue",
+  "latency_us": 20,
+  "signal": true,
+  "fill_model": "queue",
+  "order_latency_ns": 20000,
+  "messages": 278801009,
+  "orders": 265885,
+  "cancels": 262500,
+  "fills": 22144,
+  "pnl": 1946.944,
+  "log_hash": "2b1534c8753f1668",
+  "book_digest": "323efd321a02e41c",
+  "volume": 1678107,
+  "maker_shares": 1676618,
+  "fees": -3348.769,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -2768.065,
+    "per_share_cents": -0.16495
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -4455.93,
+    "per_share_cents": -0.26553
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -5423.815,
+    "per_share_cents": -0.32321
+   }
+  ]
+ },
+ {
+  "fill": "naive",
+  "latency_us": 100,
+  "signal": false,
+  "fill_model": "naive",
+  "order_latency_ns": 100000,
+  "messages": 278801009,
+  "orders": 225143,
+  "cancels": 198643,
+  "fills": 73511,
+  "pnl": -5180.3,
+  "log_hash": "038a13494bfc556d",
+  "book_digest": "323efd321a02e41c",
+  "volume": 7351100,
+  "maker_shares": 7259600,
+  "fees": -14244.7,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -5746.0,
+    "per_share_cents": -0.07817
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -11919.5,
+    "per_share_cents": -0.16215
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -17710.5,
+    "per_share_cents": -0.24092
+   }
+  ]
+ },
+ {
+  "fill": "queue",
+  "latency_us": 100,
+  "signal": false,
+  "fill_model": "queue",
+  "order_latency_ns": 100000,
+  "messages": 278801009,
+  "orders": 201958,
+  "cancels": 196878,
+  "fills": 44819,
+  "pnl": -5243.09,
+  "log_hash": "6a8489615923518d",
+  "book_digest": "323efd321a02e41c",
+  "volume": 3380255,
+  "maker_shares": 3327903,
+  "fees": -6498.75,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -10178.34,
+    "per_share_cents": -0.30111
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -11537.225,
+    "per_share_cents": -0.34131
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -13236.305,
+    "per_share_cents": -0.39158
+   }
+  ]
+ },
+ {
+  "fill": "queue",
+  "latency_us": 100,
+  "signal": true,
+  "fill_model": "queue",
+  "order_latency_ns": 100000,
+  "messages": 278801009,
+  "orders": 244722,
+  "cancels": 242550,
+  "fills": 25857,
+  "pnl": -2225.8,
+  "log_hash": "8337af65ca3325d4",
+  "book_digest": "323efd321a02e41c",
+  "volume": 2018185,
+  "maker_shares": 1991661,
+  "fees": -3903.75,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -5603.35,
+    "per_share_cents": -0.27764
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -6971.525,
+    "per_share_cents": -0.34544
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -8360.135,
+    "per_share_cents": -0.41424
+   }
+  ]
+ },
+ {
+  "fill": "naive",
+  "latency_us": 500,
+  "signal": false,
+  "fill_model": "naive",
+  "order_latency_ns": 500000,
+  "messages": 278801009,
+  "orders": 198089,
+  "cancels": 179116,
+  "fills": 64758,
+  "pnl": -5223.9,
+  "log_hash": "df044c24bb40d434",
+  "book_digest": "323efd321a02e41c",
+  "volume": 6475800,
+  "maker_shares": 6277000,
+  "fees": -11957.6,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -6339.5,
+    "per_share_cents": -0.0979
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -11860.5,
+    "per_share_cents": -0.18315
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -17148.0,
+    "per_share_cents": -0.2648
+   }
+  ]
+ },
+ {
+  "fill": "queue",
+  "latency_us": 500,
+  "signal": false,
+  "fill_model": "queue",
+  "order_latency_ns": 500000,
+  "messages": 278801009,
+  "orders": 182322,
+  "cancels": 178689,
+  "fills": 47390,
+  "pnl": -7939.548,
+  "log_hash": "99f2a8e815d5d0ca",
+  "book_digest": "323efd321a02e41c",
+  "volume": 3653661,
+  "maker_shares": 3531532,
+  "fees": -6696.677,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -12815.665,
+    "per_share_cents": -0.35076
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -14212.05,
+    "per_share_cents": -0.38898
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -16059.25,
+    "per_share_cents": -0.43954
+   }
+  ]
+ },
+ {
+  "fill": "queue",
+  "latency_us": 500,
+  "signal": true,
+  "fill_model": "queue",
+  "order_latency_ns": 500000,
+  "messages": 278801009,
+  "orders": 221620,
+  "cancels": 219911,
+  "fills": 30367,
+  "pnl": -6180.792,
+  "log_hash": "f23fd03aabe9e25a",
+  "book_digest": "323efd321a02e41c",
+  "volume": 2391829,
+  "maker_shares": 2329674,
+  "fees": -4472.883,
+  "markouts": [
+   {
+    "horizon_ns": 1000000,
+    "total": -8369.435,
+    "per_share_cents": -0.34992
+   },
+   {
+    "horizon_ns": 100000000,
+    "total": -9823.63,
+    "per_share_cents": -0.41072
+   },
+   {
+    "horizon_ns": 1000000000,
+    "total": -11463.44,
+    "per_share_cents": -0.47928
+   }
+  ]
+ }
+]

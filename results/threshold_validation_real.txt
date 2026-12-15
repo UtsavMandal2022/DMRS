@@ -1,0 +1,12 @@
+th=none fills=  51578 shares=  4044683 mk1ms=-0.294 mk1s=-0.353 pnl=     -4556 fees=-7971
+th=0.02 fills=   5387 shares=   462965 mk1ms=-0.028 mk1s=-0.128 pnl=     -3380 fees=-924
+th=0.05 fills=   6962 shares=   596742 mk1ms=-0.075 mk1s=-0.183 pnl=     -3040 fees=-1190
+th=0.1 fills=   9923 shares=   845234 mk1ms=-0.136 mk1s=-0.278 pnl=     -2000 fees=-1687
+th=0.15 fills=  14634 shares=  1236628 mk1ms=-0.196 mk1s=-0.320 pnl=     -2139 fees=-2470
+th=0.2 fills=  20480 shares=  1711685 mk1ms=-0.225 mk1s=-0.341 pnl=     -2145 fees=-3412
+th=0.25 fills=  25446 shares=  2106297 mk1ms=-0.243 mk1s=-0.346 pnl=     -1491 fees=-4195
+th=0.5 fills=  44959 shares=  3590758 mk1ms=-0.282 mk1s=-0.353 pnl=     -4016 fees=-7110
+th=1 fills=  51576 shares=  4044688 mk1ms=-0.293 mk1s=-0.352 pnl=     -4469 fees=-7971
+th=2 fills=  51578 shares=  4044683 mk1ms=-0.294 mk1s=-0.353 pnl=     -4546 fees=-7971
+th=4 fills=  51578 shares=  4044683 mk1ms=-0.294 mk1s=-0.353 pnl=     -4556 fees=-7971
+th=8 fills=  51578 shares=  4044683 mk1ms=-0.294 mk1s=-0.353 pnl=     -4556 fees=-7971
